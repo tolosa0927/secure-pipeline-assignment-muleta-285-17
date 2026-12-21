@@ -1,5 +1,5 @@
 
 vulnerabilities:
   - id: CVE-2020-8203
-    expired_at: "2027-01-20"
+    expired_at: "2027-01-20T00:00:00Z"
     statement: "Temporary approved exception."
