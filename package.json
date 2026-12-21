@@ -1,0 +1,21 @@
+{
+  "name": "secure-pipeline-assignment-muleta-285-17",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tolosa0927/secure-pipeline-assignment-muleta-285-17.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/tolosa0927/secure-pipeline-assignment-muleta-285-17/issues"
+  },
+  "homepage": "https://github.com/tolosa0927/secure-pipeline-assignment-muleta-285-17#readme"
+}
