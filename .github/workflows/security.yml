@@ -1,3 +1,4 @@
+
 name: Security Pipeline
 
 on:
@@ -7,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
+  issues: write
 
 jobs:
   gitleaks:
@@ -21,3 +24,140 @@ jobs:
 
       - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  semgrep:
+    name: SAST - Semgrep
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep Security Audit
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/security-audit
+
+      - name: Run Custom Terraform Security Rule
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: .semgrep.yml
+
+  
+  trivy-hard-gate:
+    name: Trivy - Hard Gate (Critical)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Fail on CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          trivyignores: .trivyignore.yaml
+
+  trivy-soft-gate:
+    name: Trivy - Soft Gate (Medium and Low)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Report MEDIUM and LOW vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: MEDIUM,LOW
+          exit-code: '0'
+          format: json
+          output: trivy-soft-report.json
+          trivyignores: .trivyignore.yaml
+
+      - name: Upload soft gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-soft-gate-report
+          path: trivy-soft-report.json
+          if-no-files-found: ignore
+
+
+  checkov:
+    name: IaC - Checkov
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: terraform/
+          framework: terraform
+          soft_fail: false
+  
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build application
+        run: npm run build --if-present
+
+  
+  
+  dast-scan:
+    name: DAST - OWASP ZAP
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Run OWASP ZAP Baseline Scan
+        id: zap
+        uses: zaproxy/action-baseline@v0.12.0
+        continue-on-error: true
+        with:
+          target: 'https://example.com'
+          cmd_options: '-I'
+
+      - name: Verify ZAP reports
+        if: always()
+        run: |
+          test -s report_json.json
+          test -s report_md.md
+          test -s report_html.html
+          python -m json.tool report_json.json > /dev/null
+          echo "ZAP reports generated successfully."
+
+      - name: Upload ZAP reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-scan-reports
+          path: |
+            report_json.json
+            report_md.md
+            report_html.html
+          if-no-files-found: error
+

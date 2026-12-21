@@ -1,0 +1,11 @@
+
+rules:
+  - id: terraform-public-ssh-ingress
+    languages:
+      - generic
+    severity: ERROR
+    message: "Security risk: SSH is exposed to the public internet."
+    paths:
+      include:
+        - terraform/*.tf
+    pattern-regex: '(?s)ingress\s*\{[^}]*cidr_blocks\s*=\s*\["0\.0\.0\.0/0"\]'
