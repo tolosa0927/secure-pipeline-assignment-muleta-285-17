@@ -4,7 +4,7 @@ rules:
     languages:
       - generic
     severity: ERROR
-    message: "Security risk: SSH port 22 is exposed to the public internet."
+    message: "SSH is exposed to the public internet."
     paths:
       include:
         - terraform/*.tf

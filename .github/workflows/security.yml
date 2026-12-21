@@ -1,3 +1,4 @@
+
 name: Security Pipeline
 
 on:
@@ -7,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   gitleaks:
@@ -21,31 +23,31 @@ jobs:
 
       - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
-  
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   semgrep:
     name: SAST - Semgrep
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Run Semgrep
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: p/security-audit
-      - name: Run Semgrep
+      - name: Run Semgrep Security Audit
         uses: returntocorp/semgrep-action@v1
         with:
           config: p/security-audit
 
-      - name: Run custom Terraform security rule
+      - name: Run Custom Terraform Security Rule
         uses: returntocorp/semgrep-action@v1
         with:
           config: .semgrep.yml
-  
+
   trivy:
     name: SCA - Trivy
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -58,10 +60,11 @@ jobs:
           format: table
           severity: CRITICAL,HIGH
           exit-code: '1'
-  
+
   checkov:
     name: IaC - Checkov
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -72,3 +75,4 @@ jobs:
           directory: terraform/
           framework: terraform
           soft_fail: false
+
