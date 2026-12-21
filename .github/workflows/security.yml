@@ -59,9 +59,9 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
-          severity: CRITICAL
+          severity: CRITICAL,HIGH
           exit-code: '1'
-          trivyignores: security-policy.yaml
+          trivyignores: .trivyignore.yaml
 
   trivy-soft-gate:
     name: Trivy - Soft Gate (Medium and Low)
@@ -134,7 +134,6 @@ jobs:
     steps:
       - name: Run OWASP ZAP Baseline Scan
         uses: zaproxy/action-baseline@v0.12.0
-        continue-on-error: true
         with:
           target: 'https://example.com'
           artifact_name: zap-scan-report
