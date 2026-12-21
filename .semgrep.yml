@@ -1,0 +1,11 @@
+
+rules:
+  - id: terraform-public-ssh-ingress
+    languages:
+      - generic
+    severity: ERROR
+    message: "Security risk: SSH port 22 is exposed to the public internet."
+    paths:
+      include:
+        - terraform/*.tf
+    pattern-regex: '0\.0\.0\.0/0'

@@ -33,6 +33,15 @@ jobs:
         uses: returntocorp/semgrep-action@v1
         with:
           config: p/security-audit
+      - name: Run Semgrep
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/security-audit
+
+      - name: Run custom Terraform security rule
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: .semgrep.yml
   
   trivy:
     name: SCA - Trivy
