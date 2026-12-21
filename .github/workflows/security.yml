@@ -126,6 +126,7 @@ jobs:
         run: npm run build --if-present
 
   
+  
   dast-scan:
     name: DAST - OWASP ZAP
     runs-on: ubuntu-latest
@@ -138,7 +139,6 @@ jobs:
         continue-on-error: true
         with:
           target: 'https://example.com'
-          artifact_name: zap-scan-report
           cmd_options: '-I'
 
       - name: Verify ZAP reports
@@ -148,7 +148,7 @@ jobs:
           test -s report_md.md
           test -s report_html.html
           python -m json.tool report_json.json > /dev/null
-          echo "ZAP reports generated and JSON is valid."
+          echo "ZAP reports generated successfully."
 
       - name: Upload ZAP reports
         if: always()
@@ -160,3 +160,4 @@ jobs:
             report_md.md
             report_html.html
           if-no-files-found: error
+
