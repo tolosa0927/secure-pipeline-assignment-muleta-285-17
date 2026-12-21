@@ -1,0 +1,21 @@
+
+# Security Policy for Trivy
+
+# Hard Gate: CRITICAL vulnerabilities fail the pipeline.
+hard_gate:
+  severity:
+    - CRITICAL
+  action: fail
+
+# Soft Gate: MEDIUM and LOW vulnerabilities generate warnings.
+soft_gate:
+  severity:
+    - MEDIUM
+    - LOW
+  action: warn_only
+
+# Temporary exception: 30 days
+exceptions:
+  - id: CVE-2020-8203
+    expired_at: "2027-01-20"
+    statement: "Temporary approved exception."

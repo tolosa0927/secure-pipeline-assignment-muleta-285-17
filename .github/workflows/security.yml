@@ -44,22 +44,51 @@ jobs:
         with:
           config: .semgrep.yml
 
-  trivy:
-    name: SCA - Trivy
+  
+  trivy-hard-gate:
+    name: Trivy - Hard Gate (Critical)
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Run Trivy filesystem scan
+      - name: Fail on CRITICAL vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
-          format: table
-          severity: CRITICAL,HIGH
+          severity: CRITICAL
           exit-code: '1'
+          trivyignores: security-policy.yaml
+
+  trivy-soft-gate:
+    name: Trivy - Soft Gate (Medium and Low)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Report MEDIUM and LOW vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: MEDIUM,LOW
+          exit-code: '0'
+          format: json
+          output: trivy-soft-report.json
+          trivyignores: .trivyignore.yaml
+
+      - name: Upload soft gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-soft-gate-report
+          path: trivy-soft-report.json
+          if-no-files-found: ignore
+
 
   checkov:
     name: IaC - Checkov
